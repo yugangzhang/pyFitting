@@ -104,9 +104,8 @@ class LinearModel(BaseModel):
         return a * x + b
     
     def get_initial_guess(self, x: np.ndarray, y: np.ndarray) -> Dict[str, float]:
-        # Simple linear regression
-        a = np.cov(x, y)[0, 1] / np.var(x)
-        b = np.mean(y) - a * np.mean(x)
+        # Use polyfit for a stable least-squares linear estimate.
+        a, b = np.polyfit(x, y, 1)
         return {'a': a, 'b': b}
 
 
