@@ -66,7 +66,7 @@ class ArrayData(IData):
         
         # Create default mask if not provided
         if self.mask is None:
-            self.mask = np.isfinite(self.x) & np.isfinite(self.y) & (self.y > 0)
+            self.mask = np.isfinite(self.x) & np.isfinite(self.y)
         else:
             self.mask = np.asarray(self.mask, dtype=bool)
             if self.mask.shape != self.x.shape:

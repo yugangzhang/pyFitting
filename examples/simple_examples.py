@@ -15,7 +15,10 @@ from pyFitting import (
     ExponentialModel,
     MSELoss,
     CorrelationLoss,
-    LocalOptimizer
+    LocalOptimizer,
+    plot_fit,
+    plot_fit_with_residuals,
+    plot_diagnostics
 )
 
 

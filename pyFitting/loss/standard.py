@@ -17,7 +17,7 @@ get_similarity_by_overlap,
 MIN = 1e-10 #1e-18
 
 __all__ = [
-    'OverLapLoss',
+    'OverlapLoss',
     'MSELoss',
     'Chi2Loss',
     'CorrelationLoss',

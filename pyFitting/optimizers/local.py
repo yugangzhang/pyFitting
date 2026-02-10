@@ -85,12 +85,32 @@ class LocalOptimizer(IOptimizer):
         --------
         OptimizeResult : optimization result
         """
-        # Set default options
-        default_options = {
-            'maxiter': 1000,
-            'ftol': 1e-9,
-            'disp': False
+        # Method-specific defaults to avoid passing unsupported options to scipy.
+        method_defaults = {
+            'SLSQP': {'maxiter': 1000, 'ftol': 1e-9, 'disp': False},
+            'L-BFGS-B': {'maxiter': 1000, 'ftol': 1e-9, 'disp': False},
+            'TNC': {'maxfun': 1000, 'ftol': 1e-9, 'disp': False},
+            'trust-constr': {'maxiter': 1000, 'gtol': 1e-9, 'xtol': 1e-9, 'disp': False},
+            'Powell': {'maxiter': 1000, 'ftol': 1e-9, 'disp': False},
+            'Nelder-Mead': {'maxiter': 1000, 'xatol': 1e-9, 'fatol': 1e-9, 'disp': False},
+            'COBYLA': {'maxiter': 1000, 'tol': 1e-6, 'disp': False},
         }
+
+        default_options = method_defaults.get(self.method, {'disp': False}).copy()
+
+        # Normalize common aliases.
+        if self.method == 'TNC' and 'maxiter' in options and 'maxfun' not in options:
+            options['maxfun'] = options.pop('maxiter')
+        if self.method == 'trust-constr' and 'ftol' in options:
+            ftol = options.pop('ftol')
+            options.setdefault('gtol', ftol)
+            options.setdefault('xtol', ftol)
+
+        # Allow explicit scipy-style options dict while keeping backward compatibility.
+        scipy_options = options.pop('options', None)
+        if scipy_options:
+            default_options.update(scipy_options)
+
         default_options.update(options)
         
         # Run optimization

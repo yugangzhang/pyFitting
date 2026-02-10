@@ -165,16 +165,42 @@ class Fitter:
             print(f"Data: {len(self.data)} points in '{self.data.space}' space")
             print(f"{'='*70}\n")
         
+        # Preserve fixed parameter values set by user on the model.
+        params = self.model.get_parameters()
+        fixed_values = {
+            name: params.values[name]
+            for name, is_fixed in params.fixed.items()
+            if is_fixed and name in params.values
+        }
+
         # Get initial guess
         if initial_guess is None:
             x = self.data.get_x()
             y = self.data.get_y()
             initial_guess = self.model.get_initial_guess(x, y)
-            if verbose:
-                print(f"Initial guess: {initial_guess}")
+        else:
+            initial_guess = dict(initial_guess)
+
+        # Fixed parameters should always keep their fixed values.
+        if fixed_values:
+            initial_guess.update(fixed_values)
+
+        if verbose:
+            print(f"Initial guess: {initial_guess}")
         
         # Set parameters and bounds
         self.model.set_parameters(**initial_guess)
+        missing_fixed = [
+            name for name, is_fixed in self.model.get_parameters().fixed.items()
+            if is_fixed and name not in self.model.get_parameters().values
+        ]
+        if missing_fixed:
+            missing = ", ".join(missing_fixed)
+            raise ValueError(
+                f"Fixed parameter(s) missing values: {missing}. "
+                "Set a value with model.fix_parameter(name, value=...) or include it in initial_guess."
+            )
+
         if bounds is not None:
             self.model.set_bounds(**bounds)
         

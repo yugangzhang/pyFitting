@@ -9,5 +9,8 @@ from pyFitting.optimizers.Global import GlobalOptimizer, HybridOptimizer, MultiS
 
 __all__ = [
     'LocalOptimizer',
-    'compare_optimizers'
+    'compare_optimizers',
+    'GlobalOptimizer',
+    'HybridOptimizer',
+    'MultiStartOptimizer'
 ]
