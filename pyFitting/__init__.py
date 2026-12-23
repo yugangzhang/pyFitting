@@ -49,6 +49,10 @@ from pyFitting.data import ArrayData
 from pyFitting.models import (
     BaseModel,
     GaussianModel,
+    LorentzianModel,
+    PseudoVoigtModel,
+    MultiPeakModel,
+    DoubleGaussianModel,
     ExponentialModel,
     LinearModel,
     PowerLawModel,
@@ -124,6 +128,10 @@ __all__ = [
     # Models
     'BaseModel',
     'GaussianModel',
+    'LorentzianModel',
+    'PseudoVoigtModel',
+    'MultiPeakModel',
+    'DoubleGaussianModel',
     'ExponentialModel',
     'LinearModel',
     'PowerLawModel',

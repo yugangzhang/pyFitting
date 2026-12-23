@@ -8,6 +8,7 @@ from pyFitting import (
     GaussianModel,
     LocalOptimizer,
     MSELoss,
+    MultiPeakModel,
 )
 
 
@@ -86,3 +87,28 @@ def test_fit_result_helpers(gaussian_data):
     assert as_df.shape[0] == 1
     assert len(residuals) == len(gaussian_data)
     assert len(rel_residuals) == len(gaussian_data)
+
+
+def test_fitter_multipeak_gaussian_recovers_centers():
+    rng = np.random.default_rng(1234)
+    x = np.linspace(0.0, 20.0, 500)
+    y_clean = (
+        0.8
+        + 3.5 * np.exp(-0.5 * ((x - 5.5) / 0.6) ** 2)
+        + 2.2 * np.exp(-0.5 * ((x - 13.0) / 1.1) ** 2)
+    )
+    y = y_clean + 0.03 * rng.standard_normal(len(x))
+
+    model = MultiPeakModel(n_peaks=2, shape="gaussian")
+    bounds = {
+        "c": (-2.0, 5.0),
+        "A1": (0.0, 10.0), "mu1": (0.0, 20.0), "w1": (0.05, 5.0),
+        "A2": (0.0, 10.0), "mu2": (0.0, 20.0), "w2": (0.05, 5.0),
+    }
+
+    result = Fitter(ArrayData(x, y), model).fit(bounds=bounds, maxiter=1500)
+
+    assert result.success
+    assert result.metrics["r2"] > 0.97
+    assert result.parameters.values["mu1"] == pytest.approx(5.5, abs=0.5)
+    assert result.parameters.values["mu2"] == pytest.approx(13.0, abs=0.5)

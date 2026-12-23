@@ -5,7 +5,10 @@ from pyFitting import (
     ExponentialModel,
     GaussianModel,
     LinearModel,
+    LorentzianModel,
+    MultiPeakModel,
     PolynomialModel,
+    PseudoVoigtModel,
     PowerLawModel,
 )
 from pyFitting.models.base import BaseModel
@@ -24,6 +27,42 @@ def test_gaussian_initial_guess_keys(gaussian_dataset):
     guess = GaussianModel().get_initial_guess(x, y)
     assert set(guess.keys()) == {"A", "mu", "sigma", "c"}
     assert guess["sigma"] > 0
+
+
+def test_lorentzian_model_evaluate_shape():
+    model = LorentzianModel()
+    x = np.linspace(0.0, 10.0, 60)
+    y = model.evaluate(x, A=2.0, mu=5.0, gamma=0.8, c=0.1)
+    assert y.shape == x.shape
+    assert np.all(np.isfinite(y))
+
+
+def test_pseudo_voigt_initial_guess_keys(gaussian_dataset):
+    x, y, _, _ = gaussian_dataset
+    guess = PseudoVoigtModel().get_initial_guess(x, y)
+    assert set(guess.keys()) == {"A", "mu", "w", "eta", "c"}
+    assert 0.0 <= guess["eta"] <= 1.0
+    assert guess["w"] > 0
+
+
+def test_multipeak_model_guess_has_expected_keys():
+    x = np.linspace(0.0, 20.0, 400)
+    y = (
+        1.2
+        + 4.0 * np.exp(-0.5 * ((x - 6.0) / 0.7) ** 2)
+        + 2.5 * np.exp(-0.5 * ((x - 14.0) / 1.0) ** 2)
+    )
+    model = MultiPeakModel(n_peaks=2, shape="gaussian")
+    guess = model.get_initial_guess(x, y)
+
+    expected = {"c", "A1", "mu1", "w1", "A2", "mu2", "w2"}
+    assert expected.issubset(set(guess.keys()))
+    assert guess["w1"] > 0
+    assert guess["w2"] > 0
+
+    y_model = model.evaluate(x, **guess)
+    assert y_model.shape == x.shape
+    assert np.all(np.isfinite(y_model))
 
 
 def test_exponential_initial_guess_keys(exponential_dataset):

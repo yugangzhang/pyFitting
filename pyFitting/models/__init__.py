@@ -7,6 +7,10 @@ This module provides model classes for fitting.
 from pyFitting.models.base import BaseModel
 from pyFitting.models.common import (
     GaussianModel,
+    LorentzianModel,
+    PseudoVoigtModel,
+    MultiPeakModel,
+    DoubleGaussianModel,
     ExponentialModel,
     LinearModel,
     PowerLawModel,
@@ -17,6 +21,10 @@ from pyFitting.models.common import (
 __all__ = [
     'BaseModel',
     'GaussianModel',
+    'LorentzianModel',
+    'PseudoVoigtModel',
+    'MultiPeakModel',
+    'DoubleGaussianModel',
     'ExponentialModel',
     'LinearModel',
     'PowerLawModel',
